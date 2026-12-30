@@ -3,7 +3,6 @@ import styles from "../landing.module.css";
 // Marca visual de "esto es clickeable" junto al título de cada tarjeta:
 // una flecha diagonal que se mueve y pasa a accent en el hover de la
 // tarjeta, mismo trazo (currentColor) y mismo momento que el título.
-// Compartido por TarjetaProyecto y las tarjetas de Experiencia (Landing.tsx).
 export default function IconoTarjetaClickeable() {
   return (
     <svg

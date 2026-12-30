@@ -147,8 +147,8 @@ export default function ContactoChat() {
         inert={fase !== "cerrado"}
       >
         <p className={styles.placeholderTexto}>
-          Activá el chat para interactuar con mi agente inteligente y
-          arrancar un proyecto de desarrollo.
+          Activa el chat para conversar con mi agente. Aún está en
+          desarrollo, pero ya puede contarte sobre mí y mis proyectos.
         </p>
         <button
           type="button"

@@ -2,14 +2,8 @@
 
 import Image from "next/image";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { ComponentType } from "react";
 
 import IconoTarjetaClickeable from "./IconoTarjetaClickeable";
-
-import BartolomeMiniatura from "../miniaturas/bartolome/BartolomeMiniatura";
-import CoragemMiniatura from "../miniaturas/coragem/CoragemMiniatura";
-import DeployMonitorMiniatura from "../miniaturas/deploy-monitor/DeployMonitorMiniatura";
-import PortfolioMiniatura from "../miniaturas/portfolio/PortfolioMiniatura";
 
 import Reproductor from "@/app/components/landing/miniaturas/reproductor/Reproductor";
 
@@ -24,18 +18,6 @@ function IconoPlayGrande() {
     </svg>
   );
 }
-
-// Los 4 proyectos con miniatura animada propia (imagotipo/marca en vez de
-// captura de pantalla) son, hasta ahora, los únicos con reproductor —
-// tengan o no ya un .json de Lottie asociado en data.ts (proyecto.animacion).
-// Sin entrada acá => tarjeta simple (imagen estática o empty-state), sin
-// overlay de play ni reproductor.
-const MINIATURAS_CON_REPRODUCTOR: Record<string, ComponentType> = {
-  "deploy-monitor": DeployMonitorMiniatura,
-  "coragem-bisuteria": CoragemMiniatura,
-  "pokydev-portfolio": PortfolioMiniatura,
-  "bartolome-parrilla": BartolomeMiniatura,
-};
 
 export default function TarjetaProyecto({
   proyecto,
@@ -52,8 +34,16 @@ export default function TarjetaProyecto({
   // externa (repo/página). Las externas abren en pestaña nueva.
   const externo = proyecto.enlace.startsWith("http");
 
-  const ComponenteMiniatura = MINIATURAS_CON_REPRODUCTOR[proyecto.slug];
-  const tieneReproductor = Boolean(ComponenteMiniatura);
+  const tieneReproductor = Boolean(proyecto.animacion);
+  const imagenMiniatura = proyecto.miniatura && (
+    <Image
+      src={proyecto.miniatura}
+      alt={`Miniatura de ${proyecto.titulo}`}
+      width={480}
+      height={300}
+      className={styles.miniaturaImagen}
+    />
+  );
 
   // "abierto" ahora vive en Landing.tsx (un solo slug activo para toda la
   // landing) — evita que se puedan tener dos reproductores abiertos a la
@@ -419,7 +409,7 @@ export default function TarjetaProyecto({
       className={styles.tarjetaEnlace}
       {...(externo && !enlaceDeshabilitado && { target: "_blank", rel: "noopener noreferrer" })}
     >
-      {ComponenteMiniatura ? (
+      {tieneReproductor ? (
         <div
           ref={miniaturaRef}
           className={`${styles.proyectoMiniatura}${abierto ? ` ${styles.proyectoMiniaturaExpandida}` : ""
@@ -429,7 +419,7 @@ export default function TarjetaProyecto({
             <Reproductor src={proyecto.animacion} onCerrar={alCerrarReproductor} />
           ) : (
             <>
-              <ComponenteMiniatura />
+              {imagenMiniatura}
               <button
                 type="button"
                 className={styles.overlayReproductor}
@@ -448,16 +438,8 @@ export default function TarjetaProyecto({
             aria-hidden="true"
           />
         </div>
-      ) : proyecto.miniatura ? (
-        <div className={styles.proyectoMiniatura}>
-          <Image
-            src={proyecto.miniatura}
-            alt={`Captura de ${proyecto.titulo}`}
-            width={480}
-            height={300}
-            className={styles.miniaturaImagen}
-          />
-        </div>
+      ) : imagenMiniatura ? (
+        <div className={styles.proyectoMiniatura}>{imagenMiniatura}</div>
       ) : (
         // Empty-state decorativo: conserva el ritmo visual de la columna
         // de miniaturas cuando el proyecto aún no tiene captura.

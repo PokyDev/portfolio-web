@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { BOT_DEMO, GUION_CHAT_DEMO } from "../data";
+import { BOT } from "../data";
 import styles from "./chatDemo.module.css";
 
 interface Mensaje {
@@ -10,10 +10,41 @@ interface Mensaje {
   texto: string;
   hora?: string;
   leido?: boolean;
+  /** Mensaje sin respuesta del agente (o aviso de error): se muestra, pero no
+   *  se reenvía como historial */
+  fallido?: boolean;
 }
 
-const RETRASO_ESCRITURA_MS = 900;
 const RETRASO_LEIDO_MS = 600;
+const MAX_CARACTERES = 500; // mismo tope que app/api/chat/validacion.ts
+
+// Fecha (ms) en que vuelve el servicio tras agotar el límite diario. Es solo
+// para mostrar la cuenta regresiva al recargar: el límite lo impone el servidor.
+const CLAVE_DISPONIBLE_EN = "chat-disponible-en";
+
+function guardarDisponibleEn(fecha: number | null) {
+  try {
+    if (fecha === null) window.localStorage.removeItem(CLAVE_DISPONIBLE_EN);
+    else window.localStorage.setItem(CLAVE_DISPONIBLE_EN, String(fecha));
+  } catch {
+    // Sin localStorage la cuenta regresiva funciona igual hasta recargar.
+  }
+}
+
+function leerDisponibleEn() {
+  try {
+    return Number(window.localStorage.getItem(CLAVE_DISPONIBLE_EN));
+  } catch {
+    return 0;
+  }
+}
+
+function formatearRestante(ms: number) {
+  const segundos = Math.max(0, Math.ceil(ms / 1000));
+  return [Math.floor(segundos / 3600), Math.floor(segundos / 60) % 60, segundos % 60]
+    .map((parte) => String(parte).padStart(2, "0"))
+    .join(":");
+}
 
 // Etapa D de ContactoChat: velocidad del tipeo del saludo inicial, acotada
 // para que un saludo largo no tarde una eternidad en aparecer.
@@ -38,7 +69,7 @@ function prefiereMovimientoReducido() {
 function mensajeInicial(): Mensaje[] {
   // Sin `hora`: se renderiza igual en servidor y cliente, sin riesgo de
   // mismatch de hidratación. Los mensajes siguientes nacen 100% post-mount.
-  return [{ id: 0, emisor: "bot", texto: GUION_CHAT_DEMO[0].texto }];
+  return [{ id: 0, emisor: "bot", texto: BOT.saludo }];
 }
 
 function IconoEnviar() {
@@ -128,19 +159,49 @@ export default function ChatDemo({
   const [mensajes, setMensajes] = useState<Mensaje[]>(mensajeInicial);
   const [borrador, setBorrador] = useState("");
   const [escribiendo, setEscribiendo] = useState(false);
-  const [indiceGuion, setIndiceGuion] = useState(1);
+  // 0 = hay servicio; si no, fecha (ms) en que se renueva el límite diario.
+  const [disponibleEn, setDisponibleEn] = useState(0);
+  const [ahora, setAhora] = useState(0);
   const [caracteresSaludo, setCaracteresSaludo] = useState(0);
   const [saludoCompleto, setSaludoCompleto] = useState(false);
   const [reinicios, setReinicios] = useState(0);
   const idRef = useRef(1);
   const listaRef = useRef<HTMLDivElement>(null);
+  const peticionRef = useRef<AbortController | null>(null);
 
-  const terminado = indiceGuion >= GUION_CHAT_DEMO.length;
+  const agotado = disponibleEn > 0;
 
   useEffect(() => {
     const lista = listaRef.current;
     if (lista) lista.scrollTop = lista.scrollHeight;
-  }, [mensajes, escribiendo]);
+  }, [mensajes, escribiendo, agotado]);
+
+  // Recupera un límite agotado en una visita anterior.
+  useEffect(() => {
+    const arranque = window.setTimeout(() => {
+      const guardado = leerDisponibleEn();
+      if (guardado > Date.now()) {
+        setAhora(Date.now());
+        setDisponibleEn(guardado);
+      }
+    }, 0);
+    return () => window.clearTimeout(arranque);
+  }, []);
+
+  // Recalcula contra el reloj en cada tic, así no se desfasa si la pestaña
+  // queda suspendida.
+  useEffect(() => {
+    if (!agotado) return;
+    const intervalo = window.setInterval(() => {
+      const actual = Date.now();
+      setAhora(actual);
+      if (actual >= disponibleEn) {
+        setDisponibleEn(0);
+        guardarDisponibleEn(null);
+      }
+    }, 1000);
+    return () => window.clearInterval(intervalo);
+  }, [agotado, disponibleEn]);
 
   // Etapa D: cada vez que el área de mensajes se hace visible (se abre el
   // chat) tipea el saludo carácter a carácter — también en reaperturas, no
@@ -189,10 +250,20 @@ export default function ChatDemo({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mensajesVisible, reinicios]);
 
-  function enviarMensaje(evento: FormEvent) {
+  async function enviarMensaje(evento: FormEvent) {
     evento.preventDefault();
     const texto = borrador.trim();
-    if (!texto || terminado || escribiendo) return;
+    if (!texto || agotado || escribiendo) return;
+
+    const historial = [
+      ...mensajes
+        .filter((mensaje) => mensaje.id !== 0 && !mensaje.fallido)
+        .map((mensaje) => ({
+          role: mensaje.emisor === "bot" ? "assistant" : "user",
+          content: mensaje.texto,
+        })),
+      { role: "user", content: texto },
+    ];
 
     const idVisitante = idRef.current++;
     setMensajes((previos) => [
@@ -200,6 +271,7 @@ export default function ChatDemo({
       { id: idVisitante, emisor: "visitante", texto, hora: horaActual() },
     ]);
     setBorrador("");
+    setEscribiendo(true);
 
     window.setTimeout(() => {
       setMensajes((previos) =>
@@ -209,39 +281,67 @@ export default function ChatDemo({
       );
     }, RETRASO_LEIDO_MS);
 
-    setEscribiendo(true);
-    window.setTimeout(() => {
-      setEscribiendo(false);
-      setIndiceGuion((indiceActual) => {
-        const respuesta = GUION_CHAT_DEMO[indiceActual];
-        if (!respuesta) return indiceActual;
-        setMensajes((previos) => [
-          ...previos,
-          {
-            id: idRef.current++,
-            emisor: "bot",
-            texto: respuesta.texto,
-            hora: horaActual(),
-          },
-        ]);
-        return indiceActual + 1;
+    const peticion = new AbortController();
+    peticionRef.current = peticion;
+    let respuesta: string | null = null;
+    let limiteHasta = 0;
+    try {
+      const resultado = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mensajes: historial }),
+        signal: peticion.signal,
       });
-    }, RETRASO_ESCRITURA_MS);
+      const datos = await resultado.json();
+      if (resultado.ok) respuesta = datos.texto;
+      else if (resultado.status === 429) limiteHasta = datos.disponibleEn;
+    } catch {
+      // Red caída o respuesta ilegible: se avisa abajo como "no disponible".
+    }
+    // "Reiniciar" canceló esta petición: la conversación ya es otra.
+    if (peticion.signal.aborted) return;
+
+    setEscribiendo(false);
+    if (respuesta === null) {
+      setMensajes((previos) =>
+        previos.map((mensaje) =>
+          mensaje.id === idVisitante ? { ...mensaje, fallido: true } : mensaje,
+        ),
+      );
+    }
+    if (limiteHasta > 0) {
+      setAhora(Date.now());
+      setDisponibleEn(limiteHasta);
+      guardarDisponibleEn(limiteHasta);
+      return;
+    }
+    const idRespuesta = idRef.current++;
+    setMensajes((previos) => [
+      ...previos,
+      {
+        id: idRespuesta,
+        emisor: "bot",
+        texto:
+          respuesta ??
+          "Ahora mismo no estoy disponible. Inténtalo más tarde o escríbele a Javier por correo.",
+        hora: horaActual(),
+        fallido: respuesta === null,
+      },
+    ]);
   }
 
   function reiniciar() {
+    peticionRef.current?.abort();
     setMensajes(mensajeInicial());
     setBorrador("");
     setEscribiendo(false);
-    setIndiceGuion(1);
-    idRef.current = 1;
     setSaludoCompleto(false);
     setCaracteresSaludo(0);
     setReinicios((n) => n + 1);
   }
 
   return (
-    <div className={styles.chat} aria-label="Demo del asistente de tickets">
+    <div className={styles.chat} aria-label="Chat con el agente de Javier">
       <header
         className={`${styles.chatHeader} ${
           fondoVisible ? styles.chatHeaderVisible : ""
@@ -264,11 +364,11 @@ export default function ChatDemo({
             </button>
           )}
           <span className={styles.chatAvatar} aria-hidden="true">
-            {BOT_DEMO.iniciales}
+            {BOT.iniciales}
           </span>
           <div className={styles.chatIdentidad}>
-            <p className={styles.chatNombre}>{BOT_DEMO.nombre}</p>
-            <p className={styles.chatEstado}>{BOT_DEMO.estado}</p>
+            <p className={styles.chatNombre}>{BOT.nombre}</p>
+            <p className={styles.chatEstado}>{BOT.estado}</p>
           </div>
           <button
             type="button"
@@ -335,6 +435,18 @@ export default function ChatDemo({
             </p>
           </div>
         )}
+
+        {agotado && (
+          <div className={styles.burbujaFila}>
+            <p className={`${styles.burbuja} ${styles.burbujaBot}`}>
+              Se acabó el servicio, vuelve en{" "}
+              {/* aria-live="off": que el lector no anuncie cada segundo */}
+              <span role="timer" aria-live="off" className={styles.cuentaRegresiva}>
+                {formatearRestante(disponibleEn - ahora)}
+              </span>
+            </p>
+          </div>
+        )}
       </div>
 
       <form
@@ -349,26 +461,25 @@ export default function ChatDemo({
           }`}
         >
           <label htmlFor="chat-demo-input" className={styles.chatInputLabel}>
-            Escribí un mensaje para el bot de la demo
+            Escribe un mensaje para el agente de Javier
           </label>
           <input
             id="chat-demo-input"
             type="text"
             className={styles.chatInput}
             placeholder={
-              terminado
-                ? "Demo finalizada — reiniciá para probarla de nuevo"
-                : "Escribí tu mensaje…"
+              agotado ? "Límite diario alcanzado" : "Escribe tu mensaje…"
             }
             value={borrador}
             onChange={(evento) => setBorrador(evento.target.value)}
-            disabled={terminado}
+            disabled={agotado}
+            maxLength={MAX_CARACTERES}
             autoComplete="off"
           />
           <button
             type="submit"
             className={styles.chatEnviar}
-            disabled={terminado || !borrador.trim()}
+            disabled={agotado || escribiendo || !borrador.trim()}
             aria-label="Enviar mensaje"
           >
             <IconoEnviar />

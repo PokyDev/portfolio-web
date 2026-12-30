@@ -233,7 +233,7 @@
   color: var(--color-accent);
 }
 
-/* Mismo patrón que las tarjetas de Experiencia/Proyectos: con una sección
+/* Mismo patrón que las tarjetas de Proyectos: con una sección
    activa, los demás ítems se atenúan; el hover devuelve la opacidad normal. */
 .navLista:has(.navLinkActivo) .navLink:not(.navLinkActivo):not(:hover) {
   opacity: 0.5;
@@ -722,57 +722,7 @@
   }
 }
 
-/* Título de Experiencia: rol a la izquierda, empresa (con su separador) a
-   la derecha, para que el punto de inicio y de fin del título quede
-   alineado entre tarjetas sin importar cuánto texto tenga cada campo —
-   antes, con todo en línea, dos tarjetas con rol/empresa de largos
-   distintos terminaban en columnas muy dispares. space-between reparte el
-   ancho disponible entre los dos bloques; el gap fijo es el mínimo si el
-   texto es largo y no queda hueco. El separador vive dentro del grupo de
-   la empresa (no como tercer ítem suelto) para que, si el título envuelve
-   en pantallas angostas, "| Empresa" caiga junto a la siguiente línea en
-   vez de quedar el separador solo, huérfano, al final de la primera. */
-.subtitulo {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.3rem 0.6rem;
-  width: 100%;
-  font-family: var(--font-heading);
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: var(--color-fg);
-}
-
-.experienciaRol {
-  color: inherit;
-}
-
-.experienciaEmpresaGrupo {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-/* Empresa dentro del título de Experiencia: se queda en la familia indigo/
-   cornflower de la marca (nada de naranja, que es solo para CTAs). En el
-   hover de la tarjeta converge al mismo accent puro que toma el rol, así
-   ambos "se activan" juntos. */
-.experienciaEmpresa {
-  /* Claro: fg es casi negro (L .25) y el accent claro (L .313) queda muy
-     cerca — se mezcla con blanco para alejarla del negro y que resalte. */
-  color: color-mix(in oklch, var(--color-accent) 60%, white 40%);
-  transition: color var(--transition-base) var(--ease-standard);
-}
-
-:global(.dark) .experienciaEmpresa {
-  /* Oscuro: fg ya es lavanda casi blanco, así que basta con acercar el
-     accent a fg para diferenciarlo del rol sin perder contraste. */
-  color: color-mix(in oklch, var(--color-accent) 80%, var(--color-fg) 20%);
-}
-
-/* Flecha "esto es clickeable" junto a los títulos de Experiencia/Proyectos:
+/* Flecha "esto es clickeable" junto a los títulos de Proyectos:
    en reposo va en muted, casi imperceptible; el hover de la tarjeta la lleva
    a accent y la desplaza en su propia diagonal, mismo momento que el título. */
 .indicadorEnlace {
@@ -796,32 +746,6 @@
   line-height: 1.7;
 }
 
-/* Términos de SOBRE_MI que enlazan a proyectos reales (Coragem.shop,
-   Bartolome.space): negrita fija, el color solo cambia al accent en hover.
-   En claro, heredar el muted del párrafo + negrita ya distingue bien. En
-   oscuro el muted queda demasiado cerca del cuerpo del texto, así que se
-   fuerza a --color-fg (lavender casi blanco) para que resalte en reposo. */
-.terminoDestacado {
-  font-weight: 700;
-  color: inherit;
-  text-decoration: none;
-  transition: color var(--transition-fast) var(--ease-standard);
-}
-
-:global(.dark) .terminoDestacado {
-  color: var(--color-fg);
-}
-
-.terminoDestacado:hover {
-  color: var(--color-accent);
-}
-
-.terminoDestacado:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-  border-radius: var(--radius-sm);
-}
-
 .enlace {
   color: var(--color-accent);
   font-weight: 600;
@@ -834,123 +758,16 @@
   opacity: 0.8;
 }
 
-.listaLimpia {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-/* ============================================================
-   Experiencia — tarjetas clickeables
-   ============================================================ */
-
-.experiencia {
-  margin-bottom: 3.5rem;
-}
-
-.experiencia:last-child {
-  margin-bottom: 0;
-}
-
-/* Tarjeta "invisible" en reposo: el padding se compensa con margen negativo
-   para que el contenido no se desplace respecto al layout original, pero el
-   área de hover/click sea más amplia que el texto. El fondo y el radio solo
-   se perciben al hacer hover. */
-.experienciaTarjeta {
-  display: block;
-  padding: 1rem 1.25rem;
-  border-radius: var(--radius-lg);
-  cursor: pointer;
-  transition:
-    background-color var(--transition-base) var(--ease-standard),
-    opacity var(--transition-base) var(--ease-standard);
-}
-
-.experienciaTarjeta .subtitulo {
-  transition: color var(--transition-base) var(--ease-standard);
-}
-
-/* Solo en dispositivos con puntero real: en táctil no hay hover que
-   justifique atenuar al resto de tarjetas. */
-@media (hover: hover) {
-  .experienciaTarjeta:hover {
-    /* Tinte derivado del accent: indigo en claro, cornflower en oscuro */
-    background: color-mix(in oklch, var(--color-accent) 8%, transparent);
-  }
-
-  .experienciaTarjeta:hover .subtitulo {
-    color: var(--color-accent);
-  }
-
-  /* La empresa converge al mismo accent puro que el rol: se sale de la
-     mezcla con fg en reposo y queda del mismo tono al activar la tarjeta. */
-  .experienciaTarjeta:hover .experienciaEmpresa {
-    color: var(--color-accent);
-  }
-
-  .experienciaTarjeta:hover .indicadorEnlace {
-    color: var(--color-accent);
-    transform: translate(2px, -2px);
-  }
-
-  .experienciaTarjeta:hover .etiquetaTecnologias {
-    color: var(--color-accent);
-  }
-
-  /* Al hacer hover sobre una tarjeta, las hermanas se atenúan */
-  .listaExperiencias:hover .experienciaTarjeta:not(:hover) {
-    opacity: 0.5;
-  }
-}
-
-.experienciaTarjeta:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
-.periodo {
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--color-muted);
-  margin-bottom: 0.35rem;
-}
-
-.experienciaDetalle .parrafo {
-  margin-top: 0.5rem;
-}
-
-/* Dos columnas: fecha a la izquierda (pegada arriba) y detalle a la derecha.
-   En pantallas angostas la fecha queda sobre el detalle. */
-@media (min-width: 640px) {
-  .experienciaTarjeta {
-    display: grid;
-    grid-template-columns: 8.5rem 1fr;
-    gap: 1.25rem;
-    align-items: start;
-  }
-
-  .experienciaTarjeta .periodo {
-    margin-bottom: 0;
-    /* alinea ópticamente la fecha con el título del detalle */
-    margin-top: 0.2rem;
-  }
-}
-
 /* ============================================================
    Proyectos — tarjetas
    ============================================================ */
 
 .proyectos {
   display: grid;
-  /* Mismo ritmo vertical que la lista de experiencias (2.25rem entre ítems) */
   gap: 3.5rem;
 }
 
-/* Tarjeta con el mismo esqueleto y comportamiento que .experienciaTarjeta:
-   columna fija a la izquierda (aquí la miniatura, allá la fecha), detalle a la
-   derecha, e "invisible" en reposo — padding compensado con margen negativo
+/* Columna fija a la izquierda con la miniatura, detalle a la derecha, e "invisible" en reposo — padding compensado con margen negativo
    para que el contenido alinee con la columna y el fondo solo aparezca al
    hacer hover. En móvil la miniatura queda arriba del detalle. */
 .tarjetaEnlace {
@@ -1000,9 +817,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* Las capturas son páginas completas: anclar arriba muestra el header,
-     la zona más reconocible, en vez del centro arbitrario */
-  object-position: top;
 }
 
 /* Empty-state: mismo marco que la miniatura real, pero en "borrador" —
@@ -1169,8 +983,7 @@
   .proyectoMiniatura {
     grid-row: 1;
     aspect-ratio: 16 / 10;
-    /* alinea ópticamente la captura con el título, como el periodo
-       en las tarjetas de experiencia */
+    /* alinea ópticamente la miniatura con el título */
     margin-top: 0.2rem;
   }
 
@@ -1198,7 +1011,7 @@
   }
 }
 
-/* Mismo patrón que las tarjetas de experiencia: fondo-tinte y título en
+/* Fondo-tinte y título en
    accent solo al hacer hover; las hermanas se atenúan (solo con puntero
    real, no en táctil). */
 @media (hover: hover) {
@@ -1274,10 +1087,10 @@
 }
 
 /* ============================================================
-   Etiqueta "Tecnologías" — precede a .chips en Experiencia/Proyectos
+   Etiqueta "Tecnologías" — precede a .chips en Proyectos
    ============================================================ */
 
-/* Siempre visible, como el título: mismo patrón que .subtitulo/.proyectoTitulo,
+/* Siempre visible, como el título: mismo patrón que .proyectoTitulo,
    solo cambia a accent en el hover de la tarjeta con una transición de color. */
 .etiquetaTecnologias {
   display: block;

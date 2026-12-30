@@ -6,7 +6,7 @@ import styles from "../landing.module.css";
 
 // Chip de tecnología con tooltip explicativo: el visitante del portafolio no
 // siempre sabe qué es "Fastify" o "Prisma". El chip vive dentro de tarjetas
-// clickeables (TarjetaProyecto / experienciaTarjeta), así que su click debe
+// clickeables (TarjetaProyecto), así que su click debe
 // frenar la propagación para no disparar la navegación de la tarjeta.
 export default function Tecnologia({ nombre }: { nombre: string }) {
   const id = useId();

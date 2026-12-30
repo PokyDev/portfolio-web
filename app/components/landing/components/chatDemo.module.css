@@ -1,8 +1,7 @@
 /* ============================================================
-   ChatDemo — maqueta de chat estilo WhatsApp para la sección
-   Contacto, tokenizada a la paleta indigo/lavender del sitio.
-   Vista previa de diseño de la futura interfaz "Tickets"
-   (frontend_development.md §6): guion fijo, sin red.
+   ChatDemo — chat estilo WhatsApp de la sección Contacto,
+   tokenizado a la paleta indigo/lavender del sitio. Conversa con
+   el agente de app/api/chat.
    ============================================================ */
 
 .chat {
@@ -185,6 +184,13 @@
   font-size: 0.85rem;
   line-height: 1.5;
   border-radius: var(--radius-md);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.cuentaRegresiva {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Radios asimétricos: sugieren la "cola" de burbuja sin SVG extra */

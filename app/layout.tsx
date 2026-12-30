@@ -24,7 +24,7 @@ const stackSansText = Stack_Sans_Text({
 export const metadata: Metadata = {
   title: "@Pokymon.dev | Portafolio",
   description:
-    "Portafolio de Javier (@Pokymon.dev), desarrollador web full-stack: proyectos con casos de estudio, habilidades técnicas y contacto directo.",
+    "Portafolio de Javier (@Pokymon.dev), tecnólogo en desarrollo de sistemas informáticos: proyectos destacados, hoja de vida y contacto directo.",
 };
 
 // Aplica el tema guardado antes de hidratar, para evitar un flash del tema
