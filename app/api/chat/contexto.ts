@@ -1,4 +1,4 @@
-import { IDENTIDAD, PROYECTOS, REDES, SOBRE_MI } from "@/app/components/landing/data";
+import { CONOCIMIENTOS, IDENTIDAD, PROYECTOS, REDES, SOBRE_MI } from "@/app/components/landing/data";
 
 const proyectos = PROYECTOS.map(
   (p) =>
@@ -6,6 +6,9 @@ const proyectos = PROYECTOS.map(
 ).join("\n");
 
 const redes = REDES.map((red) => `${red.nombre}: ${red.url}`).join("\n");
+
+const enLista = (items: readonly { nombre: string; detalle: string }[]) =>
+  items.map(({ nombre, detalle }) => `- ${nombre}: ${detalle}`).join("\n");
 
 // Solo datos públicos: un visitante insistente podría lograr que el modelo
 // repita cualquier cosa escrita aquí.
@@ -24,14 +27,12 @@ Educación:
 Habilidades: diagnóstico de problemas, formulación de soluciones, trabajo en equipo, empatía, compromiso y responsabilidad, generación de automatizaciones, optimización de procesos y organización.
 
 Lenguajes:
-- JavaScript: DOM, eventos, Fetch API, animaciones web y React.
-- TypeScript: frontend con React y Next.js, y APIs con Fastify.
-- Python: Pandas para minería de datos y FastAPI para APIs REST y agentes de IA.
-- Rust: lógica nativa en aplicaciones de escritorio.
+${CONOCIMIENTOS.lenguajes.map(({ items }) => enLista(items)).join("\n")}
 
-Herramientas: Git y GitHub (pull requests, CI/CD con GitHub Actions), AWS (instancias, balanceadores de carga, despliegues), Vercel, Docker, Nginx, Apache2 y Node.js.
+Herramientas:
+${enLista(CONOCIMIENTOS.herramientas)}
 
-Forma de trabajar: definir con claridad el problema, redactar criterios de calidad, tomar decisiones de arquitectura y diseñar el sistema. Aplica lo que aprende en proyectos propios y usa la IA de forma responsable como apoyo al desarrollo.
+Forma de trabajar, en sus palabras: ${CONOCIMIENTOS.problemas.pasos.join("; ")}. ${CONOCIMIENTOS.enfoque}
 
 Proyectos destacados:
 ${proyectos}

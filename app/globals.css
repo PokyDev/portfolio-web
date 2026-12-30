@@ -76,3 +76,8 @@
     animation: none !important;
   }
 }
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-accent-fg);
+}

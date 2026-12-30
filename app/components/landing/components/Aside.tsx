@@ -1,7 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import { useScrollspy } from "@/app/components/landing/hooks/useScrollspy";
-import { IDENTIDAD, IDS_SECCIONES, SECCIONES } from "../data";
+import { ENLACE_CV, IDENTIDAD, IDS_SECCIONES, SECCIONES } from "../data";
 import Sociales from "./Sociales";
 import styles from "../landing.module.css";
 
@@ -11,9 +12,15 @@ export default function Aside() {
   return (
     <aside className={styles.aside}>
       <div className={styles.identidad}>
-        <span className={styles.avatar} aria-hidden="true">
-          J
-        </span>
+        <Image
+          src={IDENTIDAD.foto}
+          alt="Foto de Javier Socha"
+          width={290}
+          height={290}
+          sizes="88px"
+          priority
+          className={styles.avatar}
+        />
         {/* h1 único de la página: al no existir ya la sección de perfil,
             la identidad del aside asume el heading principal. */}
         <h1 className={styles.nombre}>{IDENTIDAD.nombre}</h1>
@@ -63,6 +70,9 @@ export default function Aside() {
         </ul>
       </nav>
 
+      <a {...ENLACE_CV} className={`${styles.enlace} ${styles.enlaceCvAside}`}>
+        Descargar CV
+      </a>
       <Sociales className={styles.sociales} />
     </aside>
   );

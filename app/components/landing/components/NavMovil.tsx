@@ -1,8 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useScrollspy } from "../hooks/useScrollspy";
-import { IDENTIDAD, IDS_SECCIONES, SECCIONES } from "../data";
+import { ENLACE_CV, IDENTIDAD, IDS_SECCIONES, SECCIONES } from "../data";
 import SelloPoky from "./SelloPoky";
 import Sociales from "./Sociales";
 import ThemeToggle from "@/app/components/shared/theme/ThemeToggle";
@@ -120,9 +121,15 @@ export default function NavMovil() {
         {/* Cabecera: identidad compacta (como el aside) + X de cierre — la
             hamburguesa de la barra queda bajo el velo con el panel abierto */}
         <div className={styles.panelCabecera}>
-          <span className={styles.avatarPanel} aria-hidden="true">
-            J
-          </span>
+          {/* alt vacío: el nombre va escrito justo al lado */}
+          <Image
+            src={IDENTIDAD.foto}
+            alt=""
+            width={290}
+            height={290}
+            sizes="44px"
+            className={styles.avatarPanel}
+          />
           <div className={styles.identidadPanel}>
             <p className={styles.nombrePanel}>{IDENTIDAD.nombre}</p>
             <p className={styles.aliasPanel}>{IDENTIDAD.alias}</p>
@@ -155,6 +162,9 @@ export default function NavMovil() {
               </li>
             ))}
           </ul>
+          <a {...ENLACE_CV} className={`${styles.enlace} ${styles.enlaceCvPanel}`}>
+            Descargar CV
+          </a>
         </nav>
 
         {/* Mismo lenguaje que el footer del contenido: sello @Poky inline

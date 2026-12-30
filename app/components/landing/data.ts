@@ -54,11 +54,19 @@ export const IDENTIDAD = {
     content: "Código legible, documentación clara y arquitectura sólida."
   },
   email: "andressocha.correo@gmail.com",
+  foto: "/photos/javier-socha.webp",
+} as const;
+
+/** Atributos del enlace de descarga, compartidos por aside, panel móvil y Contacto. */
+export const ENLACE_CV = {
+  href: "/cv/cv-javier-socha.pdf",
+  download: "CV Javier Andrés Socha Maldonado.pdf",
 } as const;
 
 // Ids estables: los consumen las <section> de Landing y el scrollspy del aside.
 export const SECCIONES: readonly Seccion[] = [
   { id: "sobre-mi", label: "Sobre mí" },
+  { id: "conocimientos", label: "Conocimientos" },
   { id: "proyectos", label: "Proyectos" },
   { id: "contacto", label: "Contacto" },
 ] as const;
@@ -86,6 +94,81 @@ export const SOBRE_MI = [
   "En mi tiempo de ocio me dedico a crear proyectos personales, a entenderme mejor a mí " +
   "mismo y a compartir con mi familia.",
 ] as const;
+
+export interface Conocimiento {
+  nombre: string;
+  detalle: string;
+}
+
+export const CONOCIMIENTOS = {
+  problemas: {
+    intro:
+      "Con el tiempo comprendí que, para brindar una solución óptima, primero hay que entender a " +
+      "fondo el problema. Por eso mantengo este flujo de trabajo:",
+    pasos: [
+      "Definir de manera clara el problema",
+      "Redactar criterios de calidad",
+      "Tomar decisiones de arquitectura",
+      "Diseñar el sistema",
+    ],
+  },
+  lenguajes: [
+    {
+      nivel: "Alto nivel",
+      items: [
+        { nombre: "JavaScript", detalle: "DOM, eventos, Fetch API, animaciones web y React." },
+        {
+          nombre: "Python",
+          detalle: "Pandas (minería de datos) y FastAPI (APIs REST y agentes de IA).",
+        },
+        {
+          nombre: "TypeScript",
+          detalle:
+            "Frontend con React y Next.js (tipado estático de componentes y estados) y APIs con Fastify.",
+        },
+      ],
+    },
+    {
+      nivel: "Bajo nivel",
+      items: [
+        {
+          nombre: "Rust",
+          detalle:
+            "Lógica nativa en aplicaciones de escritorio. Lo prefiero por su rendimiento y su bajo consumo de recursos.",
+        },
+      ],
+    },
+  ],
+  herramientas: [
+    {
+      nombre: "GitHub",
+      detalle:
+        "Control de versiones con Git, revisión mediante pull requests y CI/CD con GitHub Actions.",
+    },
+    {
+      nombre: "AWS",
+      detalle:
+        "Creación de instancias desde cero, implementación de balanceadores de carga y despliegue de aplicaciones.",
+    },
+    { nombre: "Vercel", detalle: "Despliegue de páginas estáticas y dinámicas." },
+    {
+      nombre: "Docker",
+      detalle:
+        "Entornos de desarrollo local y dockerización de aplicaciones completas para ejecutarlas en cualquier equipo.",
+    },
+    {
+      nombre: "Nginx y Apache2",
+      detalle: "Servidores web HTTP y proxy inverso (intermediario).",
+    },
+    {
+      nombre: "Node.js",
+      detalle: "Entorno que uso con frecuencia para ejecutar JavaScript y TypeScript fuera del navegador.",
+    },
+  ],
+  enfoque:
+    "Aplico lo que aprendo en proyectos propios, uso la IA de forma responsable como apoyo al " +
+    "desarrollo y me mantengo al día revisando nuevas herramientas.",
+} as const;
 
 // Explicación breve de cada tecnología usada en PROYECTOS: el
 // visitante del portafolio no siempre sabe qué es "Fastify" o "Prisma". Se

@@ -1,4 +1,7 @@
-import type Anthropic from "@anthropic-ai/sdk";
+export interface Mensaje {
+  role: "user" | "assistant";
+  content: string;
+}
 
 export const MAX_CARACTERES_VISITANTE = 500;
 const MAX_CARACTERES_AGENTE = 1500;
@@ -7,13 +10,13 @@ const MAX_MENSAJES = 9;
 
 /**
  * Valida el historial que envía el navegador y lo recorta para acotar el
- * costo por respuesta. Devuelve null si no es una conversación válida.
+ * cupo gratuito que gasta cada respuesta. Devuelve null si no es una conversación válida.
  */
-export function validarMensajes(cuerpo: unknown): Anthropic.MessageParam[] | null {
+export function validarMensajes(cuerpo: unknown): Mensaje[] | null {
   const mensajes = (cuerpo as { mensajes?: unknown } | null)?.mensajes;
   if (!Array.isArray(mensajes) || mensajes.length % 2 === 0) return null;
 
-  const limpios: Anthropic.MessageParam[] = [];
+  const limpios: Mensaje[] = [];
   const recientes = mensajes.slice(-MAX_MENSAJES);
   for (const [indice, mensaje] of recientes.entries()) {
     const role = indice % 2 === 0 ? "user" : "assistant";

@@ -492,7 +492,7 @@ export default function TarjetaProyecto({
           {proyecto.estrellas !== undefined && (
             <span className={styles.metrica}>
               <span className={styles.metricaIcono} aria-hidden="true">⭐</span>
-              {proyecto.estrellas} estrella/s
+              {proyecto.estrellas} {proyecto.estrellas === 1 ? "estrella" : "estrellas"}
             </span>
           )}
           {proyecto.descargas !== undefined && (

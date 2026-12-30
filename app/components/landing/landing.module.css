@@ -39,7 +39,8 @@
   }
 }
 
-.sociales {
+.sociales,
+.enlaceCvAside {
   display: none;
 }
 
@@ -59,7 +60,10 @@
      que no puede romper el `position: sticky` de nada (aquí tampoco
      aplicaría — barraMovil es hermano de .contenido, no descendiente). */
   overflow-x: clip;
-  text-align: justify;
+  /* ensancha el recorte sin mover el contenido: el fondo de hover de
+     .tarjetaEnlace sale 1.25rem de la columna */
+  margin-inline: -1.25rem;
+  padding-inline: 1.25rem;
 }
 
 @media (min-width: 1024px) {
@@ -93,6 +97,13 @@
     /* vuelve a mandar el orden del DOM: identidad, nav, sociales */
   }
 
+  /* CV y sociales, anclados juntos al fondo del aside */
+  .enlaceCvAside {
+    display: block;
+    align-self: flex-start;
+    margin-top: auto;
+  }
+
   .sociales {
     padding-top: 1rem;
   }
@@ -110,8 +121,6 @@
     display: flex;
     align-items: center;
     gap: 0.4rem;
-    margin-top: auto;
-    /* sociales anclados al fondo del aside */
     /* El toggle flotante (fijo al viewport) comparte la línea inferior con
        los sociales: se indenta la fila lo justo para no solaparse. Huella del
        botón desde el borde del viewport: 5rem (left) + 2.75rem (diámetro) +
@@ -131,16 +140,10 @@
    ============================================================ */
 
 .avatar {
-  display: grid;
-  place-items: center;
-  width: 4rem;
-  height: 4rem;
+  width: 5.5rem;
+  height: 5.5rem;
   border-radius: 50%;
-  background: var(--color-accent);
-  color: var(--color-accent-fg);
-  font-family: var(--font-heading);
-  font-size: 1.7rem;
-  font-weight: 700;
+  border: 1px solid var(--color-border);
   margin-bottom: 1.25rem;
 }
 
@@ -174,24 +177,10 @@
   max-width: 36ch;
 }
 
-.tagline:hover .taglineSecundario {
-  opacity: 1;
-}
-
 .taglinePrincipal {
   font-size: 1rem;
   font-weight: 400;
   color: var(--color-muted);
-}
-
-.taglineSecundario {
-  opacity: 0.6;
-  cursor: default;
-  transition: opacity var(--transition-base) var(--ease-standard);
-}
-
-.taglineSecundario:hover {
-  opacity: 1;
 }
 
 .taglineBold {
@@ -224,19 +213,11 @@
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--color-muted);
-  transition:
-    color var(--transition-fast) var(--ease-standard),
-    opacity var(--transition-base) var(--ease-standard);
+  transition: color var(--transition-fast) var(--ease-standard);
 }
 
 .navLink:hover {
   color: var(--color-accent);
-}
-
-/* Mismo patrón que las tarjetas de Proyectos: con una sección
-   activa, los demás ítems se atenúan; el hover devuelve la opacidad normal. */
-.navLista:has(.navLinkActivo) .navLink:not(.navLinkActivo):not(:hover) {
-  opacity: 0.5;
 }
 
 /* Marcador que precede al label: punto en reposo que se TRANSFORMA en línea
@@ -513,17 +494,11 @@
 }
 
 .avatarPanel {
-  display: grid;
-  place-items: center;
   flex-shrink: 0;
   width: 2.75rem;
   height: 2.75rem;
   border-radius: 50%;
-  background: var(--color-accent);
-  color: var(--color-accent-fg);
-  font-family: var(--font-heading);
-  font-size: 1.15rem;
-  font-weight: 700;
+  border: 1px solid var(--color-border);
 }
 
 .identidadPanel {
@@ -641,6 +616,11 @@
   height: 2px;
 }
 
+.enlaceCvPanel {
+  display: inline-block;
+  margin: 1rem 0.9rem;
+}
+
 /* Footer del panel: mismo trazo que el footer del contenido — sello @Poky
    (espejo de tema vía --sello-*) + toggle de tema en variante panel */
 .panelFooter {
@@ -732,6 +712,16 @@
     transform var(--transition-base) var(--ease-standard);
 }
 
+.tituloSeccion {
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+  color: var(--color-fg);
+  margin-bottom: 1.5rem;
+}
+
 .parrafo {
   font-size: 0.95rem;
   line-height: 1.65;
@@ -759,6 +749,81 @@
 }
 
 /* ============================================================
+   Conocimientos adquiridos
+   ============================================================ */
+
+.conocimientos {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.conocimientos .parrafo:last-child {
+  margin-bottom: 0;
+}
+
+.subtitulo {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--color-fg);
+  margin-bottom: 0.75rem;
+}
+
+.pasos {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding-left: 1.25rem;
+  list-style: decimal;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--color-fg);
+}
+
+.pasos li::marker {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.nivel+.nivel {
+  margin-top: 1.5rem;
+}
+
+.nivel h4 {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-muted);
+  margin-bottom: 0.6rem;
+}
+
+.listaConocimientos {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.conocimiento dt {
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.conocimiento dd {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--color-muted);
+}
+
+@media (min-width: 640px) {
+  .conocimiento {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr;
+    gap: 1.25rem;
+  }
+}
+
+/* ============================================================
    Proyectos — tarjetas
    ============================================================ */
 
@@ -767,14 +832,16 @@
   gap: 3.5rem;
 }
 
-/* Columna fija a la izquierda con la miniatura, detalle a la derecha, e "invisible" en reposo — padding compensado con margen negativo
-   para que el contenido alinee con la columna y el fondo solo aparezca al
-   hacer hover. En móvil la miniatura queda arriba del detalle. */
+/* Miniatura a la izquierda, detalle a la derecha, e "invisible" en reposo:
+   el padding se compensa con margen negativo para que el contenido alinee
+   con la columna y el fondo solo aparezca al hacer hover. En móvil la
+   miniatura queda arriba del detalle. */
 .tarjetaEnlace {
   position: relative;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
+  margin-inline: -1.25rem;
   padding: 1rem 1.25rem;
   border-radius: var(--radius-lg);
   cursor: pointer;
@@ -975,8 +1042,9 @@
 
   .tarjetaEnlace {
     display: grid;
-    grid-template-columns: 8.5rem 1fr;
-    gap: 1.25rem;
+    /* 8.5rem en contenidos angostos (~1024px); crece con la columna */
+    grid-template-columns: minmax(8.5rem, 36%) 1fr;
+    gap: 1.5rem;
     align-items: start;
   }
 
@@ -1294,9 +1362,9 @@
 @media (min-width: 1024px) and (max-height: 650px) {
 
   .avatar {
-    width: 2.25rem;
-    height: 2.25rem;
-    font-size: 1.25rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-bottom: 0.6rem;
   }
 
   .nombre {

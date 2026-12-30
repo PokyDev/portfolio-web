@@ -10,8 +10,28 @@ import SelloPoky from "./components/SelloPoky";
 import TarjetaProyecto from "./components/TarjetaProyecto";
 import ThemeToggle from "@/app/components/shared/theme/ThemeToggle";
 
-import { IDENTIDAD, PROYECTOS, SOBRE_MI } from "./data";
+import {
+  CONOCIMIENTOS,
+  ENLACE_CV,
+  IDENTIDAD,
+  PROYECTOS,
+  SOBRE_MI,
+  type Conocimiento,
+} from "./data";
 import styles from "./landing.module.css";
+
+function ListaConocimientos({ items }: { items: readonly Conocimiento[] }) {
+  return (
+    <dl className={styles.listaConocimientos}>
+      {items.map(({ nombre, detalle }) => (
+        <div key={nombre} className={styles.conocimiento}>
+          <dt>{nombre}</dt>
+          <dd>{detalle}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
 
 export default function Landing() {
   // Único reproductor abierto a la vez en toda la landing — el slug del
@@ -31,8 +51,11 @@ export default function Landing() {
         <section
           id="sobre-mi"
           className={styles.seccion}
-          aria-label="Sobre mí"
+          aria-labelledby="titulo-sobre-mi"
         >
+          <h2 id="titulo-sobre-mi" className={styles.tituloSeccion}>
+            Sobre mí
+          </h2>
           <div className={styles.sobreMi}>
             {SOBRE_MI.map((parrafo, index) => (
               <p
@@ -46,10 +69,51 @@ export default function Landing() {
         </section>
 
         <section
+          id="conocimientos"
+          className={styles.seccion}
+          aria-labelledby="titulo-conocimientos"
+        >
+          <h2 id="titulo-conocimientos" className={styles.tituloSeccion}>
+            Conocimientos adquiridos
+          </h2>
+          <div className={styles.conocimientos}>
+            <div>
+              <h3 className={styles.subtitulo}>Problemas y soluciones</h3>
+              <p className={styles.parrafo}>{CONOCIMIENTOS.problemas.intro}</p>
+              <ol className={styles.pasos}>
+                {CONOCIMIENTOS.problemas.pasos.map((paso) => (
+                  <li key={paso}>{paso}</li>
+                ))}
+              </ol>
+            </div>
+            <div>
+              <h3 className={styles.subtitulo}>Lenguajes</h3>
+              {CONOCIMIENTOS.lenguajes.map(({ nivel, items }) => (
+                <div key={nivel} className={styles.nivel}>
+                  <h4>{nivel}</h4>
+                  <ListaConocimientos items={items} />
+                </div>
+              ))}
+            </div>
+            <div>
+              <h3 className={styles.subtitulo}>Herramientas</h3>
+              <ListaConocimientos items={CONOCIMIENTOS.herramientas} />
+            </div>
+            <div>
+              <h3 className={styles.subtitulo}>Enfoque profesional</h3>
+              <p className={styles.parrafo}>{CONOCIMIENTOS.enfoque}</p>
+            </div>
+          </div>
+        </section>
+
+        <section
           id="proyectos"
           className={styles.seccion}
-          aria-label="Proyectos"
+          aria-labelledby="titulo-proyectos"
         >
+          <h2 id="titulo-proyectos" className={styles.tituloSeccion}>
+            Proyectos
+          </h2>
           <div className={styles.proyectos}>
             {PROYECTOS.map((proyecto) => (
               <TarjetaProyecto
@@ -63,7 +127,14 @@ export default function Landing() {
           </div>
         </section>
 
-        <section id="contacto" className={styles.seccion} aria-label="Contacto">
+        <section
+          id="contacto"
+          className={styles.seccion}
+          aria-labelledby="titulo-contacto"
+        >
+          <h2 id="titulo-contacto" className={styles.tituloSeccion}>
+            Contacto
+          </h2>
           <div className={styles.contactoGrid}>
             <div className={`${styles.contactoTexto} ${styles.seccionCentrada}`}>
               <p className={styles.parrafo}>
@@ -78,8 +149,7 @@ export default function Landing() {
               </p>
               {/* Único CTA de la vista — dupla lavender/indigo invertida por tema */}
               <a
-                href="/cv/cv-javier-socha.pdf"
-                download="CV Javier Andrés Socha Maldonado.pdf"
+                {...ENLACE_CV}
                 className={styles.cta}
               >
                 Descargar CV (PDF)
