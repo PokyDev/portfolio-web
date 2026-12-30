@@ -163,7 +163,7 @@ export default function NavMovil() {
             ))}
           </ul>
           <a {...ENLACE_CV} className={`${styles.enlace} ${styles.enlaceCvPanel}`}>
-            Descargar CV
+            Ver CV
           </a>
         </nav>
 

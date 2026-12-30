@@ -85,7 +85,7 @@
 /* Botón circular de apertura: mismo lenguaje que .toggleTema/.chatEnviar
    (círculo, currentColor), con mayor peso visual por ser la puerta de
    entrada al chat. Deliberadamente NO usa las clases de .cta: no compite
-   con "Descargar CV" como segundo CTA prominente de la vista. */
+   con "Ver CV" como segundo CTA prominente de la vista. */
 .toggle {
   appearance: none;
   cursor: pointer;

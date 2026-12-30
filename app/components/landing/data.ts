@@ -57,10 +57,11 @@ export const IDENTIDAD = {
   foto: "/photos/javier-socha.webp",
 } as const;
 
-/** Atributos del enlace de descarga, compartidos por aside, panel móvil y Contacto. */
+/** Atributos del enlace al CV (se abre en otra pestaña, sin descargar), compartidos por aside, panel móvil y Contacto. */
 export const ENLACE_CV = {
   href: "/cv/cv-javier-socha.pdf",
-  download: "CV Javier Andrés Socha Maldonado.pdf",
+  target: "_blank",
+  rel: "noopener noreferrer",
 } as const;
 
 // Ids estables: los consumen las <section> de Landing y el scrollspy del aside.

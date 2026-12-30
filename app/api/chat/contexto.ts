@@ -40,7 +40,7 @@ ${proyectos}
 Contacto:
 Correo: ${IDENTIDAD.email}
 ${redes}
-Su hoja de vida se descarga con el botón "Descargar CV" de la sección Contacto.
+Su hoja de vida se abre en otra pestaña con el botón "Ver CV" de la sección Contacto.
 </sobre_javier>
 
 Cómo respondes:

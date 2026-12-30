@@ -71,7 +71,7 @@ export default function Aside() {
       </nav>
 
       <a {...ENLACE_CV} className={`${styles.enlace} ${styles.enlaceCvAside}`}>
-        Descargar CV
+        Ver CV
       </a>
       <Sociales className={styles.sociales} />
     </aside>

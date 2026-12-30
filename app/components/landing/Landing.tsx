@@ -145,14 +145,14 @@ export default function Landing() {
                 >
                   {IDENTIDAD.email}
                 </a>{" "}
-                o descarga mi hoja de vida.
+                o mira mi hoja de vida.
               </p>
               {/* Único CTA de la vista — dupla lavender/indigo invertida por tema */}
               <a
                 {...ENLACE_CV}
                 className={styles.cta}
               >
-                Descargar CV (PDF)
+                Ver CV (PDF)
               </a>
             </div>
 

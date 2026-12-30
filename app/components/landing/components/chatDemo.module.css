@@ -348,7 +348,7 @@
 }
 
 /* Botón circular pequeño — mismo lenguaje que .toggleTema, deliberadamente
-   NO usa las clases de .cta: no debe competir con "Descargar CV" como
+   NO usa las clases de .cta: no debe competir con "Ver CV" como
    segundo CTA prominente de la vista. */
 .chatEnviar {
   appearance: none;
