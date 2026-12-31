@@ -10,7 +10,7 @@ const DIA_MS = 86_400_000;
 
 const RESPUESTAS_POR_IP = 15;
 // Tope diario de todo el sitio: cubre a quien rote de IP para saltarse el suyo
-// y cabe en las 10.000 neuronas diarias gratis de Cloudflare (~47 por respuesta).
+// y cabe en las 10.000 neuronas diarias gratis de Cloudflare (~19 por respuesta, ~45 con el historial lleno).
 const RESPUESTAS_GLOBALES = 200;
 
 function crearLimite(redis: Redis, respuestas: number, prefix: string) {
@@ -49,7 +49,7 @@ async function preguntar(mensajes: Mensaje[]): Promise<string | null> {
       },
       body: JSON.stringify({
         model: MODELO,
-        max_completion_tokens: 500,
+        max_completion_tokens: 250,
         // Razonar gastaría neuronas y podría consumir todo el tope de tokens.
         chat_template_kwargs: { enable_thinking: false },
         messages: [{ role: "system", content: CONTEXTO_AGENTE }, ...mensajes],

@@ -94,6 +94,10 @@ export const SOBRE_MI = [
 
   "En mi tiempo de ocio me dedico a crear proyectos personales, a entenderme mejor a mí " +
   "mismo y a compartir con mi familia.",
+
+  "No cuento con experiencia laboral pero a lo largo del tiempo que he invertido en el desarrollo de software " +
+  "he acumulado variedad de proyectos donde he podido poner en práctica mi conocimiento.",
+  
 ] as const;
 
 export interface Conocimiento {
